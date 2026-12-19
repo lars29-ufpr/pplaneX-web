@@ -170,14 +170,26 @@ function readCurrentModelFromForm() {
   };
 }
 
+function getLocalizedModelName(model, lang) {
+  if (!model) return '';
+  if (model.id) {
+    const key = `model.${model.id}`;
+    const translated = tApp(lang, key);
+    if (translated && translated !== key) return translated;
+  }
+  return model.name || '';
+}
+
 function populateModelSelect() {
+  const lang = els.langSelect?.value || 'pt';
+  const prevValue = els.modelSelect.value;
   els.modelSelect.innerHTML = '';
   const preGroup = document.createElement('optgroup');
-  preGroup.label = tApp(els.langSelect?.value || 'pt', 'sidebar.presetGroup');
+  preGroup.label = tApp(lang, 'sidebar.presetGroup');
   PREDEFINED_MODELS_2D.forEach((m, idx) => {
     const opt = document.createElement('option');
     opt.value = `pre:${idx}`;
-    opt.textContent = m.name;
+    opt.textContent = getLocalizedModelName(m, lang);
     preGroup.appendChild(opt);
   });
   els.modelSelect.appendChild(preGroup);
@@ -185,7 +197,7 @@ function populateModelSelect() {
   const customs = Array.isArray(state.customModels) ? state.customModels : [];
   if (customs.length > 0) {
     const customGroup = document.createElement('optgroup');
-    customGroup.label = 'Meus Modelos';
+    customGroup.label = tApp(lang, 'modal.customModels');
     customs.forEach((m, idx) => {
       const opt = document.createElement('option');
       opt.value = `custom:${idx}`;
@@ -194,6 +206,7 @@ function populateModelSelect() {
     });
     els.modelSelect.appendChild(customGroup);
   }
+  if (prevValue) els.modelSelect.value = prevValue;
 }
 
 function loadModelIntoForm(m, clearAnalysis = true) {
@@ -305,15 +318,42 @@ function clipSegmentToRect(x1, y1, x2, y2, minX, minY, maxX, maxY) {
   ];
 }
 
-function formatEqType(type, lang = 'pt') {
-  const ptMap = {
-    SADDLE: 'Sela',
-    NODE: tApp(els.langSelect?.value || 'pt', 'eq.node'),
-    SPIRAL: 'Espiral',
-    CENTER: 'Centro',
-    DEGENERATE: 'Degenerado'
+function formatEqType(type, lang = els.langSelect?.value || 'pt') {
+  const activeLang = lang || els.langSelect?.value || 'pt';
+  const raw = String(type || '').trim();
+  const keyMap = {
+    NODE: 'eq.node',
+    STABLE: 'eq.stable',
+    UNSTABLE: 'eq.unstable',
+    NEUTRALLY_STABLE: 'eq.neutrallyStable',
+    SADDLE: 'eq.saddle',
+    SADDLE_POINT: 'eq.saddle',
+    FOCUS: 'eq.focus',
+    STABLE_FOCUS: 'eq.stableFocus',
+    UNSTABLE_FOCUS: 'eq.unstableFocus',
+    CENTER: 'eq.center',
+    SPIRAL: 'eq.spiral',
+    DEGENERATE: 'eq.degenerate',
+    'Nó': 'eq.node',
+    'Estável': 'eq.stable',
+    'Instável': 'eq.unstable',
+    'Neutramente estável': 'eq.neutrallyStable',
+    'Ponto de sela': 'eq.saddle',
+    'Sela': 'eq.saddle',
+    'Foco': 'eq.focus',
+    'Foco estável': 'eq.stableFocus',
+    'Foco instável': 'eq.unstableFocus',
+    'Centro': 'eq.center',
+    'Espiral': 'eq.spiral',
+    'Degenerado': 'eq.degenerate',
   };
-  return lang === 'pt' || !lang ? (ptMap[type] || type || '') : (type || '');
+  const upper = raw.toUpperCase().replace(/[\s-]+/g, '_');
+  const key = keyMap[raw] || keyMap[upper];
+  if (key) {
+    const val = tApp(activeLang, key);
+    if (val && val !== key) return val;
+  }
+  return raw;
 }
 
 function formatEqStability(stability, lang = 'pt') {
@@ -2531,7 +2571,7 @@ function setupCanvasInteraction() {
 
 function bindUiListeners() {
   els.bgSelect.addEventListener('change', updateChrome);
-  els.langSelect.addEventListener('change', () => { applyAppLocale(els.langSelect.value); updateChrome(); });
+  els.langSelect.addEventListener('change', () => { applyAppLocale(els.langSelect.value); populateModelSelect(); updateChrome(); });
   applyAppLocale(els.langSelect?.value || 'pt');
 
   els.navAbout?.addEventListener('click', () => openInfoSuiteModal('about'));
