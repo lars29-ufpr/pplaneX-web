@@ -1,6 +1,6 @@
 import { PREDEFINED_MODELS_2D } from './models-2d.js';
 import { GUIDE_LANGS, resolveGuideLang, getGuideFlag, fetchModelGuideMarkdown, renderMarkdownToElement, applyInitialGuideLocale } from './models-guide-i18n.js';
-import { getTribute, getTributePolking } from './i18n.js';
+import { getTribute, getTributePolking, applyAppLocale, tApp } from './i18n.js';
 import { ComputeWorkerPool } from './compute-pool.js';
 import { compileSystem2D } from './math-expr.js';
 import { integrateBidirectional2D } from './dp54-solver.js';
@@ -840,7 +840,7 @@ function refreshField({ clearAnalysis = false, syncBoundsFromForm = false, recom
   if (syncBoundsFromForm) {
     const formBounds = readBoundsFromInputs();
     if (!setBounds(formBounds, { syncInputs: false })) {
-      els.statusText.textContent = 'Limites do plano inválidos (verifique xmin < xmax e ymin < ymax).';
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.invalidBounds');
       return false;
     }
   }
@@ -862,11 +862,11 @@ function refreshField({ clearAnalysis = false, syncBoundsFromForm = false, recom
     }
 
     drawScene();
-    els.statusText.textContent = 'Campo de vetores compilado e atualizado.';
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.ready');
     return true;
   } catch (err) {
     state.evalSys = null;
-    els.statusText.textContent = `Erro ao avaliar sistema: ${err.message}`;
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.evalError', { err: err.message });
     return false;
   }
 }
@@ -883,13 +883,12 @@ function plotTrajectoryAt(x0, y0) {
       state.trajectories.push(traj);
       drawScene();
       const nPts = traj.count ?? traj.x.length;
-      els.statusText.textContent =
-        `Trajetória em (${x0.toFixed(3)}, ${y0.toFixed(3)}) — ${nPts} pts [bwd: ${traj.backwardReason}, fwd: ${traj.forwardReason}].`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.trajPlotted', { x: x0.toFixed(3), y: y0.toFixed(3), n: nPts, bwd: traj.backwardReason, fwd: traj.forwardReason });
     } else {
-      els.statusText.textContent = `Sem pontos válidos em (${x0.toFixed(3)}, ${y0.toFixed(3)}).`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.noValidPoints', { x: x0.toFixed(3), y: y0.toFixed(3) });
     }
   } catch (err) {
-    els.statusText.textContent = `Erro na trajetória: ${err.message}`;
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.trajError', { err: err.message });
   }
 }
 
@@ -903,10 +902,10 @@ async function handleFindEquilibria() {
     if (res && !res.stale && gen === state.generationId) {
       state.equilibria = res.equilibria || [];
       drawScene();
-      els.statusText.textContent = `${state.equilibria.length} ponto(s) de equilíbrio localizado(s).`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.eqFound', { n: state.equilibria.length });
     }
   } catch (err) {
-    els.statusText.textContent = `Erro nos equilíbrios: ${err.message}`;
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.eqError', { err: err.message });
   }
 }
 
@@ -962,10 +961,10 @@ async function handleComputeSeparatrices() {
       };
       drawScene();
       const total = state.separatrices.stable.length + state.separatrices.unstable.length;
-      els.statusText.textContent = `${total} ramo(s) de separatriz calculado(s).`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.sepFound', { n: total });
     }
   } catch (err) {
-    els.statusText.textContent = `Erro nas separatrizes: ${err.message}`;
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.sepError', { err: err.message });
   }
 }
 
@@ -1081,7 +1080,7 @@ async function inspectNearestEquilibriumAt(wx, wy) {
     }
 
     if (!candidates || !candidates.length) {
-      els.statusText.textContent = 'Nenhum ponto de equilíbrio encontrado na janela.';
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.noEqInWindow');
       return;
     }
 
@@ -1097,12 +1096,12 @@ async function inspectNearestEquilibriumAt(wx, wy) {
     }
 
     const lang = els.langSelect?.value || 'pt';
-    els.statusText.textContent = `Equilíbrio mais próximo: (${best.x.toFixed(3)}, ${best.y.toFixed(3)}) — ${formatEqType(best.type, lang)}.`;
-    openModal('Inspecionar Equilíbrio', (container) => {
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.nearestEq', { x: best.x.toFixed(3), y: best.y.toFixed(3), type: formatEqType(best.type, lang) });
+    openModal(tApp(els.langSelect?.value || 'pt', 'modal.inspectEq'), (container) => {
       renderSingleEquilibriumDetail(container, best, lang);
     });
   } catch (err) {
-    els.statusText.textContent = `Erro ao inspecionar equilíbrio: ${err.message}`;
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.inspectEqError', { err: err.message });
   }
 }
 
@@ -1113,12 +1112,12 @@ window.__pplaneXOpenInfoSection = (section = 'about') => {
 function openInfoSuiteModal(initialSection = 'about') {
   const lang = els.langSelect?.value || 'pt';
   const titles = {
-    about: 'Sobre o pplaneX 2.0',
-    models: 'Guia de Modelos 2D',
-    features: 'Funcionalidades e Controles'
+    about: tApp(lang, 'modal.about'),
+    models: tApp(lang, 'modal.models'),
+    features: tApp(lang, 'modal.features')
   };
 
-  openModal(titles[initialSection] || 'Informações', (container) => {
+  openModal(titles[initialSection] || tApp(lang, 'modal.infoFallback'), (container) => {
     container.style.display = 'flex';
     container.style.flexDirection = 'column';
     container.style.gap = '12px';
@@ -1270,7 +1269,7 @@ function openTimeseriesModal() {
   const tMax = Number(els.tmax && els.tmax.value);
   const rawTrajs = Array.isArray(state.trajectories) ? state.trajectories : [];
 
-  openModal(`Soluções vs Tempo: ${varX}(t), ${varY}(t)`, (container) => {
+  openModal(tApp(els.langSelect?.value || 'pt', 'modal.timeseries', { x: varX, y: varY }), (container) => {
     container.style.display = 'flex';
     container.style.flexDirection = 'column';
     container.style.gap = '12px';
@@ -1589,7 +1588,7 @@ function openStudioModal() {
   const currentParams = parseParams(els.paramsInput.value);
   const keys = Object.keys(currentParams);
 
-  openModal('Sliders', (container) => {
+  openModal(tApp(els.langSelect?.value || 'pt', 'modal.sliders'), (container) => {
     const backdrop = els.modalBackdrop;
     const dialog = backdrop.querySelector('.modal-card') || container.parentElement;
     const header = backdrop.querySelector('.modal-header') || els.modalTitle.parentElement;
@@ -1845,7 +1844,7 @@ function renderCustomModels() {
       ev.preventDefault();
       const next = state.customModels.filter((_, i) => i !== idx);
       saveCustomModels(next);
-      els.statusText.textContent = `Modelo "${m.name}" removido.`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.modelRemoved', { name: m.name });
     });
     els.customList.appendChild(li);
   });
@@ -1853,7 +1852,7 @@ function renderCustomModels() {
 
 
 function openCustomModelsModal() {
-  openModal('Meus Modelos', (container) => {
+  openModal(tApp(els.langSelect?.value || 'pt', 'modal.customModels'), (container) => {
     container.style.display = 'flex';
     container.style.flexDirection = 'column';
     container.style.gap = '10px';
@@ -1928,7 +1927,7 @@ function openCustomModelsModal() {
     const buildModelFromModal = () => {
       const name = (nameF.inp.value || '').trim();
       if (!name) {
-        els.statusText.textContent = 'Informe um nome para salvar em Meus Modelos.';
+        els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.needName');
         nameF.inp.focus();
         return null;
       }
@@ -1959,7 +1958,7 @@ function openCustomModelsModal() {
       if (els.modelSelect) els.modelSelect.value = `custom:${customIdx}`;
       refreshField({ clearAnalysis: true });
       closeModal();
-      els.statusText.textContent = `Modelo "${model.name}" salvo e aberto.`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.modelSavedOpened', { name: model.name });
     });
 
     btnExport.addEventListener('click', () => handleExportJson());
@@ -2049,7 +2048,7 @@ function handleSaveCustomModel() {
   const snap = { ...readCurrentModelFromForm(), id: `custom-${Date.now()}`, name };
   saveCustomModels([...state.customModels, snap]);
   els.customName.value = '';
-  els.statusText.textContent = `Modelo "${name}" salvo em Meus Modelos.`;
+  els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.modelSaved', { name });
 }
 
 function handleExportJson() {
@@ -2071,13 +2070,13 @@ function handleImportJsonFile(ev) {
     try {
       const imported = JSON.parse(String(reader.result || '[]'));
       if (!Array.isArray(imported)) {
-        els.statusText.textContent = 'Arquivo JSON inválido: esperado um array de modelos.';
+        els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.invalidJsonArray');
         return;
       }
       saveCustomModels([...state.customModels, ...imported]);
-      els.statusText.textContent = `${imported.length} modelo(s) importado(s).`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.importedCount', { n: imported.length });
     } catch (err) {
-      els.statusText.textContent = `Falha ao importar JSON: ${err.message}`;
+      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.importError', { err: err.message });
     }
   };
   reader.readAsText(file);
@@ -2149,7 +2148,7 @@ async function handleExportPng() {
     link.download = 'pplanex-2-plano-de-fase-300dpi.png';
     link.href = offCanvas.toDataURL('image/png');
     link.click();
-    els.statusText.textContent = 'Imagem PNG exportada (300 DPI).';
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.pngExported');
     return;
   }
 
@@ -2166,7 +2165,7 @@ async function handleExportPng() {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-  els.statusText.textContent = `Imagem PNG exportada em 300 DPI (${offCanvas.width}x${offCanvas.height} px).`;
+  els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.pngExportedPx', { w: offCanvas.width, h: offCanvas.height });
 }
 
 function handleExportSvg() {
@@ -2340,7 +2339,7 @@ function handleExportSvg() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  els.statusText.textContent = 'Imagem SVG exportada.';
+  els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.svgExported');
 }
 
 function setupCanvasInteraction() {
@@ -2532,7 +2531,8 @@ function setupCanvasInteraction() {
 
 function bindUiListeners() {
   els.bgSelect.addEventListener('change', updateChrome);
-  els.langSelect.addEventListener('change', updateChrome);
+  els.langSelect.addEventListener('change', () => { applyAppLocale(els.langSelect.value); updateChrome(); });
+  applyAppLocale(els.langSelect?.value || 'pt');
 
   els.navAbout?.addEventListener('click', () => openInfoSuiteModal('about'));
   els.navModelsGuide?.addEventListener('click', () => openInfoSuiteModal('models'));
@@ -2562,7 +2562,7 @@ function bindUiListeners() {
   els.btnEq.addEventListener('click', handleFindEquilibria);
   els.btnInspectEq.addEventListener('click', () => {
     state.inspectingEquilibrium = true;
-    els.statusText.textContent = 'Clique no plano próximo ao ponto de equilíbrio que deseja inspecionar...';
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.clickNearEq');
   });
   els.btnSeparatrices.addEventListener('click', handleComputeSeparatrices);
   els.btnStudio.addEventListener('click', openStudioModal);
@@ -2575,7 +2575,7 @@ function bindUiListeners() {
     state.equilibria = [];
     state.separatrices = { stable: [], unstable: [] };
     drawScene();
-    els.statusText.textContent = 'Trajetórias e curvas limpas.';
+    els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.cleared');
   });
 
   els.btnPlotInit.addEventListener('click', () => {

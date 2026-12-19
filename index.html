@@ -44,16 +44,16 @@
   <div id="app" class="app-shell">
     <header class="topbar">
       <div class="title-group">
-        <h1>pplaneX 2.0 — Análise de Planos de Fase</h1>
+        <h1 data-i18n="app.title">pplaneX 2.0 — Análise de Planos de Fase</h1>
       </div>
       <div class="topbar-controls">
-        <label for="bg-select">Fundo:</label>
+        <label for="bg-select" data-i18n="topbar.bgLabel">Fundo:</label>
         <select id="bg-select">
-          <option value="dark" selected>Preto</option>
-          <option value="light">Branco</option>
-          <option value="transparent">Transparente</option>
+          <option value="dark" selected data-i18n="bg.dark">Preto</option>
+          <option value="light" data-i18n="bg.light">Branco</option>
+          <option value="transparent" data-i18n="bg.transparent">Transparente</option>
         </select>
-        <label for="lang-select">Idioma:</label>
+        <label for="lang-select" data-i18n="topbar.langLabel">Idioma:</label>
         <select id="lang-select">
           <option value="pt" selected>PT</option>
           <option value="en">EN</option>
@@ -72,27 +72,27 @@
 
     <div class="main-body">
       <aside class="sidebar">
-        <div class="section-header">SISTEMA DE EDOs 2D</div>
+        <div class="section-header" data-i18n="sidebar.sectionHeader">SISTEMA DE EDOs 2D</div>
 
-        <select id="model-select" aria-label="Modelo pré-definido" class="select-compact"></select>
-        <button id="btn-models-guide" type="button" class="btn btn-dark-outline" style="width: 100%; margin-top: 6px;">Guia de Modelos</button>
+        <select id="model-select" aria-label="Modelo pré-definido" data-i18n-aria-label="sidebar.modelAriaLabel" class="select-compact"></select>
+        <button id="btn-models-guide" type="button" class="btn btn-dark-outline" style="width: 100%; margin-top: 6px;" data-i18n="btn.modelsGuide">Guia de Modelos</button>
 
         <div class="var-row">
-          <span class="var-label">Var:</span>
+          <span class="var-label" data-i18n="sidebar.varLabel">Var:</span>
           <input id="var-x" type="text" class="input-dark input-sm" />
           <input id="var-y" type="text" class="input-dark input-sm" />
         </div>
 
-        <label class="field-label" for="expr-dx">dx/dt =</label>
+        <label class="field-label" for="expr-dx" data-i18n="sidebar.dxLabel">dx/dt =</label>
         <input id="expr-dx" type="text" class="input-dark" />
 
-        <label class="field-label" for="expr-dy">dy/dt =</label>
+        <label class="field-label" for="expr-dy" data-i18n="sidebar.dyLabel">dy/dt =</label>
         <input id="expr-dy" type="text" class="input-dark" />
 
-        <label class="field-label" for="params-input">Parâmetros (chave=valor):</label>
-        <input id="params-input" type="text" class="input-dark" placeholder="ex: a=1.5, b=0.5, mu=1.0" />
+        <label class="field-label" for="params-input" data-i18n="sidebar.paramsLabel">Parâmetros (chave=valor):</label>
+        <input id="params-input" type="text" class="input-dark" placeholder="ex: a=1.5, b=0.5, mu=1.0" data-i18n-placeholder="sidebar.paramsPlaceholder" />
 
-        <div class="group-title">Limites do Plano de Fase:</div>
+        <div class="group-title" data-i18n="group.bounds">Limites do Plano de Fase:</div>
         <div class="row-2">
           <div class="inline-field">
             <span>xmin:</span>
@@ -114,7 +114,7 @@
           </div>
         </div>
 
-        <div class="group-title">Janela de Integração:</div>
+        <div class="group-title" data-i18n="group.timeWindow">Janela de Integração:</div>
         <div class="row-2">
           <div class="inline-field">
             <span>t min:</span>
@@ -126,7 +126,7 @@
           </div>
         </div>
 
-        <div class="group-title">Ponto Inicial (x₀, y₀):</div>
+        <div class="group-title" data-i18n="group.initPoint">Ponto Inicial (x₀, y₀):</div>
         <div class="init-row">
           <div class="inline-field compact">
             <span>x₀:</span>
@@ -136,40 +136,40 @@
             <span>y₀:</span>
             <input id="y0" type="number" step="any" value="1.0" class="input-dark" />
           </div>
-          <button id="btn-plot-init" type="button" class="btn btn-green btn-sm">Traçar</button>
+          <button id="btn-plot-init" type="button" class="btn btn-green btn-sm" data-i18n="btn.plotInit">Traçar</button>
         </div>
 
         <!-- 1. Ação principal -->
-        <button id="btn-apply" type="button" class="btn btn-green">Atualizar Campo</button>
+        <button id="btn-apply" type="button" class="btn btn-green" data-i18n="btn.apply">Atualizar Campo</button>
 
         <!-- 2. Análise qualitativa -->
         <label class="check-row">
           <input id="chk-nullclines" type="checkbox" checked />
-          <span>Exibir Isóclinas Nulas (Nullclines)</span>
+          <span data-i18n="chk.nullclines">Exibir Isóclinas Nulas (Nullclines)</span>
         </label>
 
         <div class="row-2">
-          <button id="btn-eq" type="button" class="btn btn-blue">Localizar Equilíbrios</button>
-          <button id="btn-inspect-eq" type="button" class="btn btn-cyan">Inspecionar Equilíbrio</button>
+          <button id="btn-eq" type="button" class="btn btn-blue" data-i18n="btn.eq">Localizar Equilíbrios</button>
+          <button id="btn-inspect-eq" type="button" class="btn btn-cyan" data-i18n="btn.inspectEq">Inspecionar Equilíbrio</button>
         </div>
 
-        <button id="btn-separatrices" type="button" class="btn btn-purple">Traçar Separatrizes</button>
+        <button id="btn-separatrices" type="button" class="btn btn-purple" data-i18n="btn.separatrices">Traçar Separatrizes</button>
 
         <!-- 3. Exploração -->
         <div class="row-2">
-          <button id="btn-studio" type="button" class="btn btn-amber">Parameter Studio (Sliders)</button>
-          <button id="btn-timeseries" type="button" class="btn btn-violet">Soluções vs Tempo: x(t), y(t)</button>
+          <button id="btn-studio" type="button" class="btn btn-amber" data-i18n="btn.studio">Parameter Studio (Sliders)</button>
+          <button id="btn-timeseries" type="button" class="btn btn-violet" data-i18n="btn.timeseries">Soluções vs Tempo: x(t), y(t)</button>
         </div>
 
         <!-- 4. Limpeza e exportação -->
-        <button id="btn-clear" type="button" class="btn btn-gray">Limpar Trajetórias</button>
+        <button id="btn-clear" type="button" class="btn btn-gray" data-i18n="btn.clear">Limpar Trajetórias</button>
 
         <div class="row-2">
-          <button id="btn-export-png" type="button" class="btn btn-green">Exportar PNG</button>
-          <button id="btn-export-svg" type="button" class="btn btn-blue">Exportar SVG</button>
+          <button id="btn-export-png" type="button" class="btn btn-green" data-i18n="btn.exportPng">Exportar PNG</button>
+          <button id="btn-export-svg" type="button" class="btn btn-blue" data-i18n="btn.exportSvg">Exportar SVG</button>
         </div>
         <div class="row-1" style="margin-top: 8px;">
-          <button id="btn-custom-models" type="button" class="btn btn-dark-outline" style="width: 100%;">Meus Modelos</button>
+          <button id="btn-custom-models" type="button" class="btn btn-dark-outline" style="width: 100%;" data-i18n="btn.customModels">Meus Modelos</button>
         </div>
 </aside>
 
@@ -178,7 +178,7 @@
           <canvas id="phase-canvas" width="960" height="620"></canvas>
         </div>
         <footer class="statusbar">
-          <span id="status-text">Campo de vetores compilado e atualizado.</span>
+          <span id="status-text" data-i18n="status.ready">Campo de vetores compilado e atualizado.</span>
           <span id="coords-text" class="coords">x: 0.000 | y: 0.000</span>
           <span class="scale-badge">100%</span>
         </footer>
@@ -188,8 +188,8 @@
     <div id="modal-backdrop" class="modal-backdrop" hidden>
       <div class="modal-card" role="dialog" aria-modal="true">
         <div class="modal-header">
-          <h2 id="modal-title">Painel</h2>
-          <button id="btn-close-modal" type="button" class="btn btn-gray btn-sm">Fechar</button>
+          <h2 id="modal-title" data-i18n="modal.defaultTitle">Painel</h2>
+          <button id="btn-close-modal" type="button" class="btn btn-gray btn-sm" data-i18n="btn.close">Fechar</button>
         </div>
         <div id="modal-body" class="modal-body"></div>
       </div>
