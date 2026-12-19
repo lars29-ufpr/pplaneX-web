@@ -1,0 +1,4 @@
+*.bak_*
+*.before_restore_*
+backup_*/
+vendor/
