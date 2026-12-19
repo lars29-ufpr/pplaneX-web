@@ -173,7 +173,7 @@ function readCurrentModelFromForm() {
 function populateModelSelect() {
   els.modelSelect.innerHTML = '';
   const preGroup = document.createElement('optgroup');
-  preGroup.label = 'Modelos pré-definidos';
+  preGroup.label = tApp(els.langSelect?.value || 'pt', 'sidebar.presetGroup');
   PREDEFINED_MODELS_2D.forEach((m, idx) => {
     const opt = document.createElement('option');
     opt.value = `pre:${idx}`;
@@ -308,7 +308,7 @@ function clipSegmentToRect(x1, y1, x2, y2, minX, minY, maxX, maxY) {
 function formatEqType(type, lang = 'pt') {
   const ptMap = {
     SADDLE: 'Sela',
-    NODE: 'Nó',
+    NODE: tApp(els.langSelect?.value || 'pt', 'eq.node'),
     SPIRAL: 'Espiral',
     CENTER: 'Centro',
     DEGENERATE: 'Degenerado'
@@ -318,9 +318,9 @@ function formatEqType(type, lang = 'pt') {
 
 function formatEqStability(stability, lang = 'pt') {
   const ptMap = {
-    STABLE: 'Estável',
-    UNSTABLE: 'Instável',
-    NEUTRALLY_STABLE: 'Neutramente estável',
+    STABLE: tApp(els.langSelect?.value || 'pt', 'eq.stable'),
+    UNSTABLE: tApp(els.langSelect?.value || 'pt', 'eq.unstable'),
+    NEUTRALLY_STABLE: tApp(els.langSelect?.value || 'pt', 'eq.neutrallyStable'),
     UNKNOWN: 'Indeterminada'
   };
   return lang === 'pt' || !lang ? (ptMap[stability] || stability || '') : (stability || '');
@@ -1036,7 +1036,7 @@ function renderSingleEquilibriumDetail(container, eq, lang = 'pt') {
       .join(', ');
   }
 
-  let vecsText = '— (complexos / não reais)';
+  let vecsText = tApp(els.langSelect?.value || 'pt', 'eq.complexVecs');
   if (Array.isArray(eq.eigenvectors) && eq.eigenvectors.length) {
     vecsText = eq.eigenvectors
       .map((v, idx) => `v${idx + 1} = (${v[0].toFixed(3)}, ${v[1].toFixed(3)})`)
@@ -1051,7 +1051,7 @@ function renderSingleEquilibriumDetail(container, eq, lang = 'pt') {
 
   card.textContent = [
     `Ponto: (${eq.x.toFixed(5)}, ${eq.y.toFixed(5)}) — ${formatEqType(eq.type, lang)} [${formatEqStability(eq.stability, lang)}]`,
-    `traço = ${eq.trace.toFixed(5)}  |  determinante = ${eq.det.toFixed(5)}  |  discriminante = ${eq.discriminant.toFixed(5)}`,
+    tApp(els.langSelect?.value || 'pt', 'eq.metricsLine', { trace: eq.trace.toFixed(5), det: eq.det.toFixed(5), disc: eq.discriminant.toFixed(5) }),
     `autovalores: ${eigsText}`,
     `autovetores: ${vecsText}`,
     '',
@@ -1135,7 +1135,7 @@ function openInfoSuiteModal(initialSection = 'about') {
     bodyBox.style.overflowY = 'auto';
 
     const renderSection = (section) => {
-      els.modalTitle.textContent = titles[section] || 'Informações';
+      els.modalTitle.textContent = titles[section] || tApp(lang, 'modal.infoFallback');
       bodyBox.innerHTML = '';
 
       tabs.querySelectorAll('button').forEach((b) => {
@@ -1147,9 +1147,9 @@ function openInfoSuiteModal(initialSection = 'about') {
       if (section === 'about') {
         const tribute = typeof getTribute === 'function' ? getTribute(lang) : '';
         const p1 = document.createElement('p');
-        p1.textContent = 'pplaneX 2.0 é uma ferramenta interativa para análise qualitativa e numérica de sistemas de EDOs autônomas planares 2D (suíte dfieldX · pplaneX · dplane).';
+        p1.textContent = tApp(lang, 'modal.aboutP1');
         const p2 = document.createElement('p');
-        p2.textContent = 'Integrador adaptativo Dormand-Prince 5(4) bidirecional, cálculo de isóclinas nulas (Marching Squares), localização de equilíbrios via Newton-Raphson 2D, classificação pelo Jacobiano e cálculo de separatrizes de sela.';
+        p2.textContent = tApp(lang, 'modal.aboutP2');
         bodyBox.append(p1, p2);
         if (tribute) {
           const quote = document.createElement('blockquote');
@@ -1198,7 +1198,7 @@ function openInfoSuiteModal(initialSection = 'about') {
             if (res.markdown) {
               renderMarkdownToElement(mdBox, res.markdown);
             } else {
-              mdBox.textContent = 'Guia Markdown indisponível.';
+              mdBox.textContent = tApp(lang, 'modal.guideUnavailable');
             }
           };
 
@@ -1228,15 +1228,15 @@ function openInfoSuiteModal(initialSection = 'about') {
         list.style.flexDirection = 'column';
         list.style.gap = '6px';
         const items = [
-          'Clique esquerdo no plano: traça órbita bidirecional a partir de (x₀, y₀).',
+          tApp(lang, 'feat.1'),
           'Roda do mouse ou clique do meio (Shift+meio para afastar): zoom focal mantendo o ponto sob o cursor fixo.',
-          'Arraste com o botão direito: navegação (pan) fluida com atualização contínua do campo e extensão de trajetórias.',
-          'Isóclinas nulas: curvas dx/dt = 0 (amarelo) e dy/dt = 0 (magenta).',
-          'Localizar / Inspecionar Equilíbrios: autovalores, autovetores, traço, determinante, discriminante e matriz Jacobiana.',
-          'Separatrizes: variedades estável (ciano) e instável (laranja) de pontos de sela.',
-          'Parameter Studio (Sliders): variação em tempo real dos parâmetros com atualização de campo e trajetórias.',
-          'Soluções vs Tempo: gráficos x(t), y(t) e exportação em CSV.',
-          'Exportação: PNG em 300 DPI, SVG vetorial e JSON para Meus Modelos.'
+          tApp(lang, 'feat.2'),
+          tApp(lang, 'feat.3'),
+          tApp(lang, 'feat.4'),
+          tApp(lang, 'feat.5'),
+          tApp(lang, 'feat.6'),
+          tApp(lang, 'feat.7'),
+          tApp(lang, 'feat.8')
         ];
         items.forEach((txt) => {
           const li = document.createElement('li');
@@ -1275,7 +1275,7 @@ function openTimeseriesModal() {
     container.style.gap = '12px';
 
     if (!rawTrajs.length) {
-      container.innerHTML = '<div>Nenhuma trajetória traçada ainda. Clique no plano de fase ou em <strong>Traçar</strong> para gerar séries temporais.</div>';
+      container.innerHTML = tApp(els.langSelect?.value || 'pt', 'ts.empty');
       return;
     }
 
@@ -1332,7 +1332,7 @@ function openTimeseriesModal() {
       .filter((s) => s.ts.length > 1);
 
     if (!seriesList.length) {
-      container.innerHTML = '<div>Sem pontos válidos para montar os gráficos temporais.</div>';
+      container.innerHTML = tApp(els.langSelect?.value || 'pt', 'ts.noValid');
       return;
     }
 
@@ -1743,7 +1743,7 @@ function openStudioModal() {
     };
 
     if (!keys.length) {
-      container.innerHTML = '<div>Nenhum parâmetro definido no sistema atual (ex: <code>a=1.5, b=0.5</code>).</div>';
+      container.innerHTML = tApp(els.langSelect?.value || 'pt', 'studio.noParams');
       return;
     }
 
@@ -1835,7 +1835,7 @@ function renderCustomModels() {
     const li = document.createElement('li');
     li.className = 'custom-item';
     li.textContent = m.name;
-    li.title = 'Clique para carregar | Botão direito para apagar';
+    li.title = tApp(els.langSelect?.value || 'pt', 'custom.itemTitle');
     li.addEventListener('click', () => {
       loadModelIntoForm(m, true);
       refreshField({ clearAnalysis: true });
@@ -1877,7 +1877,7 @@ function openCustomModelsModal() {
       return { wrap, inp };
     };
 
-    const nameF = mkField('Nome do modelo (obrigatório)', '', 'Ex.: Lotka-Volterra custom');
+    const nameF = mkField(tApp(els.langSelect?.value || 'pt', 'custom.nameLabel'), '', tApp(els.langSelect?.value || 'pt', 'custom.namePlaceholder'));
     const varsRow = document.createElement('div');
     varsRow.style.display = 'grid';
     varsRow.style.gridTemplateColumns = '1fr 1fr 1fr';
@@ -1890,7 +1890,7 @@ function openCustomModelsModal() {
     const dxF = mkField('dx/dt =', cur.dx || '0');
     const dyF = mkField('dy/dt =', cur.dy || '0');
     const paramsStr = Object.entries(cur.params || {}).map(([k, v]) => `${k}=${v}`).join(', ');
-    const paramsF = mkField('Parâmetros (chave=valor)', paramsStr, 'Ex.: a=1.0, b=0.5');
+    const paramsF = mkField(tApp(els.langSelect?.value || 'pt', 'custom.paramsLabel'), paramsStr, tApp(els.langSelect?.value || 'pt', 'custom.paramsPlaceholder'));
 
     const boundsRow = document.createElement('div');
     boundsRow.style.display = 'grid';
