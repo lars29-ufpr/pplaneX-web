@@ -2617,7 +2617,136 @@ function init() {
   populateModelSelect();
   loadModelIntoForm(PREDEFINED_MODELS_2D[0], true);
   renderCustomModels();
-  applyInitialGuideLocale(els.langSelect);
+  
+  const lobbyLangSelect = document.getElementById('lobby-lang-select');
+  const lobbyView = document.getElementById('lobby-view');
+  const lobbyCopy = {
+    'pt-br': {
+      kicker: 'Suíte EDO · DMAT - UFPR',
+      desc: 'Laboratório interativo para análise qualitativa e numérica de sistemas dinâmicos planares 2D: campo de vetores, trajetórias Dormand-Prince 5(4), isóclinas nulas, equilíbrios e separatrizes.',
+      enter: 'Abrir Plano de Fase',
+      models: 'Guia de Modelos',
+      about: 'Sobre e Homenagens'
+    },
+    en: {
+      kicker: 'ODE Suite · DMAT - UFPR',
+      desc: 'Interactive laboratory for qualitative and numerical analysis of 2D planar dynamical systems: vector fields, Dormand-Prince 5(4) trajectories, nullclines, equilibria, and separatrices.',
+      enter: 'Open Phase Plane',
+      models: 'Models Guide',
+      about: 'About & Tributes'
+    },
+    es: {
+      kicker: 'Suite EDO · DMAT - UFPR',
+      desc: 'Laboratorio interactivo para análisis cualitativo y numérico de sistemas dinámicos planos 2D: campo vectorial, trayectorias Dormand-Prince 5(4), isoclinas nulas, equilibrios y separatrices.',
+      enter: 'Abrir Plano de Fase',
+      models: 'Guía de Modelos',
+      about: 'Acerca y Homenajes'
+    },
+    fr: {
+      kicker: 'Suite EDO · DMAT - UFPR',
+      desc: 'Laboratoire interactif pour l’analyse qualitative et numérique des systèmes dynamiques plans 2D : champ de vecteurs, trajectoires Dormand-Prince 5(4), isoclines nulles, équilibres et séparatrices.',
+      enter: 'Ouvrir le Plan de Phase',
+      models: 'Guide des Modèles',
+      about: 'À Propos et Hommages'
+    },
+    ru: {
+      kicker: 'Пакет ОДУ · DMAT - UFPR',
+      desc: 'Интерактивная лаборатория качественного и численного анализа плоских динамических систем 2D: векторное поле, траектории Дорманда–Принса 5(4), нуль-изоклины, равновесия и сепаратрисы.',
+      enter: 'Открыть фазовую плоскость',
+      models: 'Руководство по моделям',
+      about: 'О проекте и благодарности'
+    },
+    bg: {
+      kicker: 'Пакет ОДУ · DMAT - UFPR',
+      desc: 'Интерактивна лаборатория за качествен и числен анализ на равнинни динамични системи 2D: векторно поле, траектории Дорманд–Принс 5(4), нулеви изоклини, равновесия и сепаратриси.',
+      enter: 'Отвори фазова равнина',
+      models: 'Ръководство за модели',
+      about: 'За проекта и признателност'
+    },
+    uk: {
+      kicker: 'Пакет ЗДР · DMAT - UFPR',
+      desc: 'Інтерактивна лабораторія якісного та чисельного аналізу плоских динамічних систем 2D: векторне поле, траєкторії Дорманда–Прінса 5(4), нуль-ізокліни, рівноваги та сепаратриси.',
+      enter: 'Відкрити фазову площину',
+      models: 'Путівник моделями',
+      about: 'Про проєкт і подяки'
+    },
+    de: {
+      kicker: 'DGL-Suite · DMAT - UFPR',
+      desc: 'Interaktives Labor für qualitative und numerische Analyse ebener dynamischer Systeme 2D: Vektorfeld, Dormand-Prince-5(4)-Trajektorien, Nullklinen, Gleichgewichte und Separatrizen.',
+      enter: 'Phasenebene öffnen',
+      models: 'Modellhandbuch',
+      about: 'Über & Ehrungen'
+    },
+    it: {
+      kicker: 'Suite EDO · DMAT - UFPR',
+      desc: 'Laboratorio interattivo per l’analisi qualitativa e numerica di sistemi dinamici piani 2D: campo vettoriale, traiettorie Dormand-Prince 5(4), isocline nulle, equilibri e separatrici.',
+      enter: 'Apri Piano delle Fasi',
+      models: 'Guida ai Modelli',
+      about: 'Informazioni e Riconoscimenti'
+    },
+    ja: {
+      kicker: '常微分方程式スイート · DMAT - UFPR',
+      desc: '2次元平面力学系の定性的・数値的解析のための対話型ラボ：ベクトル場、Dormand-Prince 5(4) 軌道、零傾線、平衡点、分離線。',
+      enter: '相平面を開く',
+      models: 'モデルガイド',
+      about: '概要と謝辞'
+    },
+    'zh-cn': {
+      kicker: '常微分方程套件 · DMAT - UFPR',
+      desc: '面向二维平面动力系统定性与数值分析的交互实验室：向量场、Dormand-Prince 5(4) 轨线、零倾线、平衡点与分界线。',
+      enter: '打开相平面',
+      models: '模型指南',
+      about: '关于与致谢'
+    }
+  };
+
+  const applyLobbyLocale = (rawLang) => {
+    const code = resolveGuideLang(rawLang);
+    const t = lobbyCopy[code] || lobbyCopy['pt-br'];
+    if (lobbyView) {
+      const kickerEl = lobbyView.querySelector('p[style*="letter-spacing"]');
+      const descEl = lobbyView.querySelector('p[style*="max-width:540px"]');
+      if (kickerEl) kickerEl.textContent = t.kicker;
+      if (descEl) descEl.textContent = t.desc;
+    }
+    const btnEnter = document.getElementById('btn-lobby-enter');
+    const btnModels = document.getElementById('btn-lobby-models');
+    const btnAbout = document.getElementById('btn-lobby-about');
+    if (btnEnter) btnEnter.textContent = t.enter;
+    if (btnModels) btnModels.textContent = t.models;
+    if (btnAbout) btnAbout.textContent = t.about;
+    if (lobbyLangSelect && lobbyLangSelect.value !== code) {
+      lobbyLangSelect.value = code;
+    }
+  };
+
+  const initialGuideLang = applyInitialGuideLocale(els.langSelect);
+  applyLobbyLocale(initialGuideLang);
+
+  if (lobbyLangSelect) {
+    lobbyLangSelect.addEventListener('change', () => {
+      const chosen = resolveGuideLang(lobbyLangSelect.value);
+      try { localStorage.setItem('pplanex_guide_lang', chosen); } catch (_) {}
+      if (els.langSelect) {
+        const opts = Array.from(els.langSelect.options || []);
+        const shortCode = chosen === 'pt-br' ? 'pt' : chosen === 'zh-cn' ? 'zh' : chosen;
+        const match = opts.find((o) => String(o.value).toLowerCase() === chosen)
+          || opts.find((o) => String(o.value).toLowerCase() === shortCode);
+        if (match && els.langSelect.value !== match.value) {
+          els.langSelect.value = match.value;
+          els.langSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+      applyLobbyLocale(chosen);
+    });
+  }
+
+  if (els.langSelect) {
+    els.langSelect.addEventListener('change', () => {
+      applyLobbyLocale(els.langSelect.value);
+    });
+  }
+
   bindUiListeners();
   setupCanvasInteraction();
   updateChrome();
