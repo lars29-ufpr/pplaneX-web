@@ -2794,3 +2794,50 @@ function init() {
 }
 
 init();
+
+// Controle de escala de fonte (A- / A / A+) persistido em localStorage
+(() => {
+  const STORAGE_KEY = 'pplanex_web_ui_scale';
+  const MIN_SCALE = 0.8;
+  const MAX_SCALE = 1.4;
+  const STEP = 0.1;
+
+  const initFontControls = () => {
+    const btnDec = document.getElementById('btn-font-dec');
+    const btnReset = document.getElementById('btn-font-reset');
+    const btnInc = document.getElementById('btn-font-inc');
+    const zoomLabel = document.getElementById('font-zoom-label');
+    if (!btnDec && !btnReset && !btnInc && !zoomLabel) return;
+
+    const clampScale = (v) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(v * 10) / 10));
+    let uiScale = 1.0;
+    try {
+      const saved = parseFloat(localStorage.getItem(STORAGE_KEY) || '1');
+      if (Number.isFinite(saved)) uiScale = clampScale(saved);
+    } catch (_) {}
+
+    const applyScale = (persist = true) => {
+      document.documentElement.style.setProperty('--ui-scale', uiScale.toFixed(2));
+      if (zoomLabel) zoomLabel.textContent = `${Math.round(uiScale * 100)}%`;
+      if (btnDec) btnDec.disabled = uiScale <= MIN_SCALE;
+      if (btnInc) btnInc.disabled = uiScale >= MAX_SCALE;
+      if (persist) {
+        try { localStorage.setItem(STORAGE_KEY, String(uiScale)); } catch (_) {}
+      }
+      if (typeof drawScene === 'function') drawScene();
+      else if (typeof refreshField === 'function') refreshField({ clearAnalysis: false });
+    };
+
+    btnDec?.addEventListener('click', () => { uiScale = clampScale(uiScale - STEP); applyScale(); });
+    btnReset?.addEventListener('click', () => { uiScale = 1.0; applyScale(); });
+    btnInc?.addEventListener('click', () => { uiScale = clampScale(uiScale + STEP); applyScale(); });
+
+    applyScale(false);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFontControls, { once: true });
+  } else {
+    initFontControls();
+  }
+})();

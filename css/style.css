@@ -1,3 +1,9 @@
+:root {
+  --ui-scale: 1;
+}
+html {
+  font-size: calc(16px * var(--ui-scale));
+}
 * { box-sizing: border-box; }
 
 html, body {
@@ -556,4 +562,50 @@ body.bg-light .statusbar {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.74rem;
   padding-right: 12px;
+}
+
+.statusbar .statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusbar .font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.statusbar .font-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #21262d;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.statusbar .font-btn:hover {
+  background: #30363d;
+}
+
+body.bg-light .statusbar .font-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+body.bg-light .statusbar .font-btn:hover {
+  background: #e2e8f0;
+}
+
+.statusbar .zoom-label {
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
 }

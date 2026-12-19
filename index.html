@@ -183,8 +183,15 @@
         <footer class="statusbar">
           <span id="status-text" data-i18n="status.ready">Campo de vetores compilado e atualizado.</span>
           <span id="coords-text" class="coords">x: 0.000 | y: 0.000</span>
-          <span class="scale-badge">100%</span>
-        </footer>
+          <div class="statusbar-right">
+            <div class="font-controls" role="group" aria-label="Tamanho da interface" data-i18n-aria-label="ui.fontSizeGroup">
+              <button id="btn-font-dec" type="button" class="font-btn" title="Diminuir fonte" data-i18n-title="ui.fontDec">A-</button>
+              <button id="btn-font-reset" type="button" class="font-btn" title="Fonte padrão" data-i18n-title="ui.fontReset">A</button>
+              <button id="btn-font-inc" type="button" class="font-btn" title="Aumentar fonte" data-i18n-title="ui.fontInc">A+</button>
+              <span id="font-zoom-label" class="zoom-label">100%</span>
+            </div>
+          </div>
+</footer>
       </section>
     </div>
 
