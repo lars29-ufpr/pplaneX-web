@@ -242,19 +242,99 @@ function escapeHtml(s) {
     .replace(/"/g, '"');
 }
 
+function tokenizeMathAndCode(text, store) {
+  // 1) Blocos de codigo ```...```
+  let out = String(text || '').replace(/```([\s\S]*?)```/g, (_, code) => {
+    const id = store.length;
+    store.push({ kind: 'codeblock', value: code.replace(/^\n|\n$/g, '') });
+    return `@@TOKEN_${id}@@`;
+  });
+
+  // 2) Blocos $$...$$ (inclusive multilinha)
+  out = out.replace(/\$\$([\s\S]*?)\$\$/g, (_, expr) => {
+    const id = store.length;
+    store.push({ kind: 'blockmath', value: expr.trim() });
+    return `@@TOKEN_${id}@@`;
+  });
+
+  // 3) Codigo inline `...`
+  out = out.replace(/`([^`\n]+)`/g, (_, code) => {
+    const id = store.length;
+    store.push({ kind: 'codespan', value: code });
+    return `@@TOKEN_${id}@@`;
+  });
+
+  // 4) Matematica inline $...$ (evita $$ e valores monetarios simples sem latex)
+  out = out.replace(/(?<!\$)\$(?!\$)([^\n$]+?)(?<!\$)\$(?!\$)/g, (match, expr) => {
+    const trimmed = expr.trim();
+    if (!trimmed) return match;
+    const id = store.length;
+    store.push({ kind: 'inlinemath', value: trimmed });
+    return `@@TOKEN_${id}@@`;
+  });
+
+  return out;
+}
+
+function restoreTokens(html, store) {
+  return String(html || '').replace(/@@TOKEN_(\d+)@@/g, (_, idxStr) => {
+    const item = store[Number(idxStr)];
+    if (!item) return '';
+    if (item.kind === 'codeblock') {
+      return `<pre style="padding:10px;border-radius:6px;background:rgba(2,6,23,0.75);overflow-x:auto;"><code>${escapeHtml(item.value)}</code></pre>`;
+    }
+    if (item.kind === 'codespan') {
+      return `<code>${escapeHtml(item.value)}</code>`;
+    }
+    if (item.kind === 'blockmath') {
+      return `<div class="math-block" style="margin:8px 0;overflow-x:auto;">$$${escapeHtml(item.value)}$$</div>`;
+    }
+    if (item.kind === 'inlinemath') {
+      return `<span class="math-inline">$${escapeHtml(item.value)}$</span>`;
+    }
+    return '';
+  });
+}
+
 function formatInlineMd(line) {
   let out = escapeHtml(line);
-  out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   return out;
 }
 
+function typesetMathInElement(el) {
+  if (!el || typeof window === 'undefined') return;
+  const run = () => {
+    if (typeof window.renderMathInElement === 'function') {
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+          throwOnError: false
+        });
+      } catch (_) {}
+    }
+  };
+  run();
+  if (typeof window.renderMathInElement !== 'function') {
+    setTimeout(run, 200);
+    setTimeout(run, 800);
+  }
+}
+
 export function renderMarkdownToElement(targetEl, markdownText) {
   if (!targetEl) return;
-  const lines = String(markdownText || '').replace(/\r\n/g, '\n').split('\n');
+  const store = [];
+  const normalized = String(markdownText || '').replace(/\r\n/g, '\n');
+  const tokenized = tokenizeMathAndCode(normalized, store);
+  const lines = tokenized.split('\n');
   const html = [];
-  let inCode = false;
   let inUl = false;
   let inOl = false;
 
@@ -264,27 +344,25 @@ export function renderMarkdownToElement(targetEl, markdownText) {
   };
 
   for (const rawLine of lines) {
-    const line = rawLine;
-    if (line.trim().startsWith('```')) {
-      closeLists();
-      if (!inCode) {
-        inCode = true;
-        html.push('<pre style="padding:10px;border-radius:6px;background:rgba(2,6,23,0.75);overflow-x:auto;"><code>');
-      } else {
-        inCode = false;
-        html.push('</code></pre>');
-      }
-      continue;
-    }
-
-    if (inCode) {
-      html.push(escapeHtml(line) + '\n');
-      continue;
-    }
-
-    const trimmed = line.trim();
+    const trimmed = rawLine.trim();
     if (!trimmed) {
       closeLists();
+      continue;
+    }
+
+    if (/^@@TOKEN_\d+@@$/.test(trimmed)) {
+      const mTok = trimmed.match(/^@@TOKEN_(\d+)@@$/);
+      const item = mTok ? store[Number(mTok[1])] : null;
+      if (item && item.kind === 'codeblock') {
+        closeLists();
+        html.push(trimmed);
+        continue;
+      }
+    }
+
+    if (/^-{3,}$|^\*{3,}$|^_{3,}$/.test(trimmed)) {
+      closeLists();
+      html.push('<hr style="border:none;border-top:1px solid rgba(148,163,184,0.25);margin:12px 0;">');
       continue;
     }
 
@@ -314,9 +392,9 @@ export function renderMarkdownToElement(targetEl, markdownText) {
     html.push(`<p style="margin:4px 0 8px;line-height:1.5;">${formatInlineMd(trimmed)}</p>`);
   }
 
-  if (inCode) html.push('</code></pre>');
   closeLists();
-  targetEl.innerHTML = html.join('');
+  targetEl.innerHTML = restoreTokens(html.join(''), store);
+  typesetMathInElement(targetEl);
 }
 
 export const GUIDE_FLAGS = {

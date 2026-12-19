@@ -264,6 +264,7 @@ $$\frac{dy}{dt} = \eta_2 - y - y|x - y|$$
 #### Références Conceptuelles
 - Stommel, H. (1961). *Thermohaline convection with two stable regimes of flow*. Tellus, 13(2), 224-230.
 - Dijkstra, H. A. (2005). *Nonlinear Physical Oceanography*. Springer.
+- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (référence complémentaire sur la circulation thermohaline et le modèle de Stommel).
 
 ---
 
