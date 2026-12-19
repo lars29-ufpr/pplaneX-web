@@ -1292,7 +1292,7 @@ function openInfoSuiteModal(initialSection = 'about') {
       btn.type = 'button';
       btn.dataset.section = sec;
       btn.className = 'btn btn-sm';
-      btn.textContent = tApp(lang, sec === 'about' ? 'modal.about' : sec === 'models' ? 'modal.models' : 'modal.features');
+      btn.textContent = sec === 'about' ? 'Sobre' : sec === 'models' ? 'Guia de Modelos' : 'Funcionalidades';
       btn.addEventListener('click', () => renderSection(sec));
       tabs.appendChild(btn);
     });

@@ -161,8 +161,6 @@ $$\frac{dy}{dt} = \eta_2 - y - y|x - y|$$
   * $\eta_2 = 1.2$: Forzamiento halino superficial.
 - **Fenomenología:** Presenta biestabilidad, admitiendo dos regímenes climáticos estables (nodos) separados por una silla inestable.
 
-- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (referencia complementaria sobre circulación termohalina y modelo de Stommel).
-
 ---
 
 # IV. Fundamentos Matemáticos y Teoría Cualitativa

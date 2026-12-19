@@ -172,8 +172,6 @@ $$\frac{dy}{dt} = \eta_2 - y - y|x - y|$$
   * $\eta_2 = 1.2$: Surface haline forcing.
 - **Phenomenology:** Exhibits bistability, admitting two stable climate regimes (nodes) separated by an unstable saddle.
 
-- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (complementary reference on thermohaline circulation and the Stommel model).
-
 ---
 
 # IV. Mathematical Foundations and Qualitative Theory

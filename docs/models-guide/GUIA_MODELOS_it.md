@@ -165,8 +165,6 @@ $$\frac{dy}{dt} = \eta_2 - y - y|x - y|$$
   * $\eta_2 = 1.2$: Forzante alina superficiale.
 - **Fenomenologia:** Mostra bistabilità, ammettendo due regimi climatici stabili (nodi) separati da una sella instabile.
 
-- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (riferimento complementare su circolazione termoalina e modello di Stommel).
-
 ---
 
 # IV. Fondamenti Matematici e Teoria Qualitativa

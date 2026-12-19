@@ -326,7 +326,6 @@ uito sutis nas condições iniciais (como um influxo abrupto de água doce) leva
 #### Referências Conceituais
 - Stommel, H. (1961). *Thermohaline convection with two stable regimes of flow*. Tellus, 13(2), 224-230.
 - Dijkstra, H. A. (2005). *Nonlinear Physical Oceanography*. Springer.
-- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (material complementar sobre circulação termohalina e modelo de Stommel).
 
 ---
 

@@ -165,8 +165,6 @@ $$\frac{dy}{dt} = \eta_2 - y - y|x - y|$$
   * $\eta_2 = 1.2$: Haliner Oberflächenantrieb.
 - **Phänomenologie:** Zeigt Bistabilität und lässt zwei stabile Klimaregime (Knoten) zu, die durch einen instabilen Sattel getrennt sind.
 
-- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (ergänzende Literatur zur thermohalinen Zirkulation / Stommel-Modell).
-
 ---
 
 # IV. Mathematische Grundlagen und Qualitative Theorie

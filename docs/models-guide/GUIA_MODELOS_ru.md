@@ -296,8 +296,6 @@ $$\frac{dy}{dt} = x - 3y - 3(x^2 - y^2) + xy$$
 
 - Boyce, W. E., DiPrima, R. C., & Meade, D. B. (2021). *Elementary Differential Equations and Boundary Value Problems*. Wiley.
 
-- Barbosa, J. R. R. (UFPR). *Mathematics & Climate* (дополнительная ссылка по термохалинной циркуляции / модели Стоммела).
-
 ---
 
 ### 9. Эталонная линейная система и спектральная классификация
