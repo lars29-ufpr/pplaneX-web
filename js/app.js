@@ -967,7 +967,7 @@ function recalculateAnalysisForViewport() {
         return;
       }
     }
-  }, 45);
+  }, 220);
 }
 
 async function handleComputeSeparatrices() {
