@@ -2464,7 +2464,7 @@ function setupCanvasInteraction() {
 
     const finalizeTouchViewport = () => {
       if (!tMoved) return;
-      suppressClickUntil = performance.now() + 180;
+      suppressClickUntil = performance.now() + 40;
       if (typeof trajDebounceTimer !== 'undefined' && trajDebounceTimer !== null) {
         clearTimeout(trajDebounceTimer);
         trajDebounceTimer = null;
@@ -2479,7 +2479,7 @@ function setupCanvasInteraction() {
 
     canvas.addEventListener('touchstart', (ev) => {
       if (!ev.touches || !ev.touches.length) return;
-      ev.preventDefault();
+      if (ev.touches.length >= 2) ev.preventDefault();
       tStartBounds = Array.isArray(state.bounds) ? [...state.bounds] : null;
       if (ev.touches.length === 1) {
         tMode = 'pan';
@@ -2505,7 +2505,7 @@ function setupCanvasInteraction() {
       if (ev.touches.length === 1 && tMode === 'pan') {
         const curX = ev.touches[0].clientX;
         const curY = ev.touches[0].clientY;
-        if (!tMoved && Math.hypot(curX - tStartX, curY - tStartY) < 6) return;
+        if (!tMoved && Math.hypot(curX - tStartX, curY - tStartY) < 12) return;
         tMoved = true;
         const dxPixels = curX - tStartX;
         const dyPixels = curY - tStartY;
