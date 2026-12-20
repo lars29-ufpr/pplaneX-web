@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pplanex-v2-shell-2';
+const CACHE_NAME = 'pplanex-v2.0.1';
 const ASSETS = [
   './docs/models-guide/GUIA_MODELOS_zh.md',
   './docs/models-guide/GUIA_MODELOS_uk.md',
