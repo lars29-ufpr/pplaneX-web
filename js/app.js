@@ -2445,6 +2445,128 @@ function setupCanvasInteraction() {
   };
 
   canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
+  if (canvas.dataset.pplanexTouchGestureBound !== '1') {
+    canvas.dataset.pplanexTouchGestureBound = '1';
+    canvas.style.touchAction = 'none';
+
+    let tMode = null; // 'pan' | 'pinch'
+    let tMoved = false;
+    let tStartX = 0;
+    let tStartY = 0;
+    let tLastX = 0;
+    let tLastY = 0;
+    let tStartBounds = null;
+    let tLastDist = 0;
+    let tLastMidX = 0;
+    let tLastMidY = 0;
+
+    const touchDist = (a, b) => Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+
+    const finalizeTouchViewport = () => {
+      if (!tMoved) return;
+      suppressClickUntil = performance.now() + 180;
+      if (typeof trajDebounceTimer !== 'undefined' && trajDebounceTimer !== null) {
+        clearTimeout(trajDebounceTimer);
+        trajDebounceTimer = null;
+      }
+      if (state.evalSys) {
+        state.fieldData = computeVectorFieldData(state.evalSys, state.bounds, FIELD_DENSITY);
+        recomputeTrajectoriesForViewport({ preservePreviousSpan: true });
+      }
+      drawScene();
+      recalculateAnalysisForViewport();
+    };
+
+    canvas.addEventListener('touchstart', (ev) => {
+      if (!ev.touches || !ev.touches.length) return;
+      ev.preventDefault();
+      tStartBounds = Array.isArray(state.bounds) ? [...state.bounds] : null;
+      if (ev.touches.length === 1) {
+        tMode = 'pan';
+        tMoved = false;
+        tStartX = tLastX = ev.touches[0].clientX;
+        tStartY = tLastY = ev.touches[0].clientY;
+      } else if (ev.touches.length >= 2) {
+        tMode = 'pinch';
+        tMoved = true;
+        tLastMidX = 0.5 * (ev.touches[0].clientX + ev.touches[1].clientX);
+        tLastMidY = 0.5 * (ev.touches[0].clientY + ev.touches[1].clientY);
+        tLastDist = Math.max(1, touchDist(ev.touches[0], ev.touches[1]));
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (ev) => {
+      if (!ev.touches || !ev.touches.length || !tStartBounds) return;
+      ev.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width > 1 ? rect.width : viewport.cssW;
+      const h = rect.height > 1 ? rect.height : viewport.cssH;
+
+      if (ev.touches.length === 1 && tMode === 'pan') {
+        const curX = ev.touches[0].clientX;
+        const curY = ev.touches[0].clientY;
+        if (!tMoved && Math.hypot(curX - tStartX, curY - tStartY) < 6) return;
+        tMoved = true;
+        const dxPixels = curX - tStartX;
+        const dyPixels = curY - tStartY;
+        const [sxMin, sxMax, syMin, syMax] = tStartBounds;
+        const dxWorld = (dxPixels / w) * (sxMax - sxMin);
+        const dyWorld = -(dyPixels / h) * (syMax - syMin);
+        applyViewportChange([
+          sxMin - dxWorld,
+          sxMax - dxWorld,
+          syMin - dyWorld,
+          syMax - dyWorld
+        ]);
+        tLastX = curX;
+        tLastY = curY;
+      } else if (ev.touches.length >= 2) {
+        tMoved = true;
+        const midX = 0.5 * (ev.touches[0].clientX + ev.touches[1].clientX);
+        const midY = 0.5 * (ev.touches[0].clientY + ev.touches[1].clientY);
+        const dist = Math.max(1, touchDist(ev.touches[0], ev.touches[1]));
+
+        const panDx = midX - tLastMidX;
+        const panDy = midY - tLastMidY;
+        if (Math.hypot(panDx, panDy) > 0.5 && Array.isArray(state.bounds)) {
+          const [xMin, xMax, yMin, yMax] = state.bounds;
+          const dxWorld = (panDx / w) * (xMax - xMin);
+          const dyWorld = -(panDy / h) * (yMax - yMin);
+          applyViewportChange([xMin - dxWorld, xMax - dxWorld, yMin - dyWorld, yMax - dyWorld]);
+        }
+
+        if (tLastDist > 0 && dist > 0) {
+          const zoomFactor = tLastDist / dist; // afastar os dedos aproxima
+          if (Number.isFinite(zoomFactor) && zoomFactor > 0.2 && zoomFactor < 5) {
+            zoomAtClient(midX, midY, zoomFactor);
+          }
+        }
+
+        tLastDist = dist;
+        tLastMidX = midX;
+        tLastMidY = midY;
+      }
+    }, { passive: false });
+
+    const onTouchEnd = (ev) => {
+      if (!ev.touches || ev.touches.length === 0) {
+        const hadMove = tMoved;
+        tMode = null;
+        tStartBounds = null;
+        tLastDist = 0;
+        tMoved = false;
+        if (hadMove) finalizeTouchViewport();
+      } else if (ev.touches.length === 1) {
+        tMode = 'pan';
+        tStartBounds = Array.isArray(state.bounds) ? [...state.bounds] : null;
+        tStartX = tLastX = ev.touches[0].clientX;
+        tStartY = tLastY = ev.touches[0].clientY;
+      }
+    };
+
+    canvas.addEventListener('touchend', onTouchEnd, { passive: false });
+    canvas.addEventListener('touchcancel', onTouchEnd, { passive: false });
+  }
 
   canvas.addEventListener(
     'wheel',
