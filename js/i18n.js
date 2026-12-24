@@ -90,6 +90,8 @@ export const UI_I18N = {
     'bg.light': 'Branco',
     'bg.transparent': 'Transparente',
     'topbar.langLabel': 'Idioma:',
+    'topbar.theme': 'Tema',
+    'topbar.themeAria': 'Alternar tema claro / escuro',
     'sidebar.sectionHeader': 'SISTEMA DE EDOs 2D',
     'sidebar.modelAriaLabel': 'Modelo pré-definido',
     'btn.modelsGuide': 'Guia de Modelos',
@@ -203,6 +205,8 @@ export const UI_I18N = {
     'bg.light': 'Light',
     'bg.transparent': 'Transparent',
     'topbar.langLabel': 'Language:',
+    'topbar.theme': 'Theme',
+    'topbar.themeAria': 'Toggle light / dark theme',
     'sidebar.sectionHeader': '2D ODE SYSTEM',
     'sidebar.modelAriaLabel': 'Preset model',
     'btn.modelsGuide': 'Models Guide',
@@ -316,6 +320,8 @@ export const UI_I18N = {
     'bg.light': 'Blanco',
     'bg.transparent': 'Transparente',
     'topbar.langLabel': 'Idioma:',
+    'topbar.theme': 'Tema',
+    'topbar.themeAria': 'Alternar tema claro / oscuro',
     'sidebar.sectionHeader': 'SISTEMA DE EDO 2D',
     'sidebar.modelAriaLabel': 'Modelo predefinido',
     'btn.modelsGuide': 'Guía de Modelos',
@@ -429,6 +435,8 @@ export const UI_I18N = {
     'bg.light': 'Blanc',
     'bg.transparent': 'Transparent',
     'topbar.langLabel': 'Langue :',
+    'topbar.theme': 'Thème',
+    'topbar.themeAria': 'Basculer thème clair / sombre',
     'sidebar.sectionHeader': 'SYSTÈME EDO 2D',
     'sidebar.modelAriaLabel': 'Modèle prédéfini',
     'btn.modelsGuide': 'Guide des Modèles',
@@ -542,6 +550,8 @@ export const UI_I18N = {
     'bg.light': 'Weiß',
     'bg.transparent': 'Transparent',
     'topbar.langLabel': 'Sprache:',
+    'topbar.theme': 'Design',
+    'topbar.themeAria': 'Helles / dunkles Design umschalten',
     'sidebar.sectionHeader': '2D-DGL-SYSTEM',
     'sidebar.modelAriaLabel': 'Voreingestelltes Modell',
     'btn.modelsGuide': 'Modellführer',
@@ -655,6 +665,8 @@ export const UI_I18N = {
     'bg.light': 'Bianco',
     'bg.transparent': 'Trasparente',
     'topbar.langLabel': 'Lingua:',
+    'topbar.theme': 'Tema',
+    'topbar.themeAria': 'Cambia tema chiaro / scuro',
     'sidebar.sectionHeader': 'SISTEMA EDO 2D',
     'sidebar.modelAriaLabel': 'Modello predefinito',
     'btn.modelsGuide': 'Guida ai Modelli',
@@ -768,6 +780,8 @@ export const UI_I18N = {
     'bg.light': 'Белый',
     'bg.transparent': 'Прозрачный',
     'topbar.langLabel': 'Язык:',
+    'topbar.theme': 'Тема',
+    'topbar.themeAria': 'Переключить светлую / тёмную тему',
     'sidebar.sectionHeader': 'СИСТЕМА ОДУ 2D',
     'sidebar.modelAriaLabel': 'Готовая модель',
     'btn.modelsGuide': 'Руководство по моделям',
@@ -881,6 +895,8 @@ export const UI_I18N = {
     'bg.light': 'Бял',
     'bg.transparent': 'Прозрачен',
     'topbar.langLabel': 'Език:',
+    'topbar.theme': 'Тема',
+    'topbar.themeAria': 'Превключване на светла / тъмна тема',
     'sidebar.sectionHeader': '2D ОДУ СИСТЕМА',
     'sidebar.modelAriaLabel': 'Готов модел',
     'btn.modelsGuide': 'Ръководство за модели',
@@ -994,6 +1010,8 @@ export const UI_I18N = {
     'bg.light': 'Біле',
     'bg.transparent': 'Прозоре',
     'topbar.langLabel': 'Мова:',
+    'topbar.theme': 'Тема',
+    'topbar.themeAria': 'Перемкнути світлу / темну тему',
     'sidebar.sectionHeader': 'СИСТЕМА ЗДР 2D',
     'sidebar.modelAriaLabel': 'Готова модель',
     'btn.modelsGuide': 'Путівник моделей',
@@ -1107,6 +1125,8 @@ export const UI_I18N = {
     'bg.light': '白',
     'bg.transparent': '透明',
     'topbar.langLabel': '言語:',
+    'topbar.theme': 'テーマ',
+    'topbar.themeAria': 'ライト / ダークテーマ切替',
     'sidebar.sectionHeader': '2D常微分方程式系',
     'sidebar.modelAriaLabel': 'プリセットモデル',
     'btn.modelsGuide': 'モデルガイド',
@@ -1220,6 +1240,8 @@ export const UI_I18N = {
     'bg.light': '白色',
     'bg.transparent': '透明',
     'topbar.langLabel': '语言:',
+    'topbar.theme': '主题',
+    'topbar.themeAria': '切换浅色 / 深色主题',
     'sidebar.sectionHeader': '二维常微分方程组',
     'sidebar.modelAriaLabel': '预设模型',
     'btn.modelsGuide': '模型指南',
@@ -1303,6 +1325,10 @@ export function applyAppLocale(rawLang, root = document) {
   scope.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
     const key = el.getAttribute('data-i18n-aria-label');
     if (key) el.setAttribute('aria-label', tApp(code, key));
+  });
+  scope.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.setAttribute('title', tApp(code, key));
   });
   return code;
 }

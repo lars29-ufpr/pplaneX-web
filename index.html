@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>pplaneX 2.0 — Análise de Planos de Fase</title>
   <meta name="theme-color" content="#0d1117" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('suite-edo-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512x512.png" />
@@ -16,10 +26,14 @@
 </head>
 <body class="bg-dark">
   <section id="lobby-view" aria-label="Tela de abertura do pplaneX 2.0" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at top,#132036 0%,#0b0f17 70%);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
-    <div style="width:100%;max-width:680px;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.22);border-radius:14px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,0.45);text-align:center;">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+    <div class="lobby-card-box" style="width:100%;max-width:680px;background:rgba(15,23,42,0.88);border:1px solid rgba(148,163,184,0.22);border-radius:14px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,0.45);text-align:center;">
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:12px;">
+        <button id="btn-theme-toggle-lobby" type="button" class="btn btn-dark-outline theme-toggle-btn" data-theme-toggle aria-pressed="false" aria-label="Alternar tema claro / escuro" title="Alternar tema claro / escuro" data-i18n-aria-label="topbar.themeAria" data-i18n-title="topbar.themeAria" style="padding:6px 10px;border-radius:8px;font-size:13px;">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span data-i18n="topbar.theme">Tema</span>
+        </button>
         <label for="lobby-lang-select" style="position:absolute;width:1px;height:1px;overflow:hidden;">Idioma</label>
-        <select id="lobby-lang-select" class="select-compact" aria-label="Idioma" style="min-width:128px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;">
+        <select id="lobby-lang-select" class="select-compact" aria-label="Idioma" style="width:auto;min-width:128px;background:#0f172a;color:#e2e8f0;border:1px solid rgba(148,163,184,0.35);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;">
           <option value="pt-br">🇧🇷 PT-BR</option>
           <option value="en">🇺🇸 EN</option>
           <option value="es">🇪🇸 ES</option>
@@ -56,6 +70,10 @@
         <h1 data-i18n="app.title">pplaneX 2.0 — Análise de Planos de Fase</h1>
       </div>
       <div class="topbar-controls">
+        <button id="btn-theme-toggle-app" type="button" class="btn btn-dark-outline theme-toggle-btn" data-theme-toggle aria-pressed="false" aria-label="Alternar tema claro / escuro" title="Alternar tema claro / escuro" data-i18n-aria-label="topbar.themeAria" data-i18n-title="topbar.themeAria">
+          <span class="theme-icon" aria-hidden="true">☀</span>
+          <span data-i18n="topbar.theme">Tema</span>
+        </button>
         <label for="bg-select" data-i18n="topbar.bgLabel">Fundo:</label>
         <select id="bg-select">
           <option value="dark" selected data-i18n="bg.dark">Preto</option>

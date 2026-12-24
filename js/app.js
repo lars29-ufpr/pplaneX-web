@@ -2880,6 +2880,7 @@ function init() {
     if (lobbyLangSelect && lobbyLangSelect.value !== code) {
       lobbyLangSelect.value = code;
     }
+    applyAppLocale(code);
   };
 
   const initialGuideLang = applyInitialGuideLocale(els.langSelect);
@@ -2911,7 +2912,46 @@ function init() {
 
   bindUiListeners();
   setupCanvasInteraction();
-  updateChrome();
+
+  // Alternador de tema Claro / Escuro compartilhado com a Suíte EDO
+  const SUITE_THEME_KEY = 'suite-edo-theme';
+  const applyUiTheme = (theme, { syncCanvas = true, persist = true } = {}) => {
+    const nextTheme = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    document.body.classList.toggle('bg-light', nextTheme === 'light');
+    document.body.classList.toggle('bg-dark', nextTheme !== 'light');
+    if (persist) {
+      try { localStorage.setItem(SUITE_THEME_KEY, nextTheme); } catch (_) {}
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', nextTheme === 'light' ? '#f1f5f9' : '#0d1117');
+    }
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', nextTheme === 'light' ? 'true' : 'false');
+      const icon = btn.querySelector('.theme-icon');
+      if (icon) icon.textContent = nextTheme === 'light' ? '☾' : '☀';
+    });
+    if (syncCanvas && els.bgSelect) {
+      els.bgSelect.value = nextTheme === 'light' ? 'light' : 'dark';
+    }
+    updateChrome();
+  };
+
+  let initialUiTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  try {
+    const savedTheme = localStorage.getItem(SUITE_THEME_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') initialUiTheme = savedTheme;
+  } catch (_) {}
+  applyUiTheme(initialUiTheme, { syncCanvas: true, persist: false });
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyUiTheme(current === 'light' ? 'dark' : 'light', { syncCanvas: true, persist: true });
+    });
+  });
+
   refreshField({ clearAnalysis: true });
 }
 
