@@ -12,15 +12,15 @@ export const TRIBUTE_CHIACCIO = {
   zh: '谨以此致敬 Ary Orozimbo Chiaccio 教授——自我在 Unicamp 求学以来的恩师与灵感。',
 };
 
-export function getTribute(lang = 'pt') {
-  const code = (lang || 'pt').toLowerCase().split('-')[0];
-  return TRIBUTE_CHIACCIO[code] || TRIBUTE_CHIACCIO.pt;
+export function getTribute(lang = 'en') {
+  const code = (lang || 'en').toLowerCase().split('-')[0];
+  return TRIBUTE_CHIACCIO[code] || TRIBUTE_CHIACCIO.en;
 }
 
 const TRIBUTE_POLKING = {'pt': 'Inspirado na tradição pedagógica de John Polking para exploração visual de campos de direções e equações diferenciais.', 'en': 'Inspired by John Polking’s pedagogical work on visual exploration of direction fields and differential equations.', 'es': 'Inspirado en la tradición pedagógica de John Polking para la exploración visual de campos de direcciones y ecuaciones diferenciales.', 'fr': 'Inspiré par la tradition pédagogique de John Polking pour l’exploration visuelle des champs de directions et des équations différentielles.', 'ru': 'Вдохновлено педагогическим подходом John Polking к визуальному исследованию полей направлений и дифференциальных уравнений.', 'bg': 'Вдъхновено от педагогическата традиция на John Polking за визуално изследване на полета на направления и диференциални уравнения.', 'uk': 'Натхненно педагогічною традицією John Polking щодо візуального дослідження полів напрямків і диференціальних рівнянь.', 'de': 'Inspiriert von John Polkings pädagogischer Arbeit zur visuellen Erkundung von Richtungsfeldern und Differentialgleichungen.', 'it': 'Ispirato alla tradizione didattica di John Polking per l’esplorazione visiva dei campi di direzione e delle equazioni differenziali.', 'ja': '方向場と微分方程式の視覚的探求に関する John Polking の教育的伝統に着想を得ています。', 'zh': '受 John Polking 在方向场与微分方程可视化探索教学传统的启发。'};
 
-export function getTributePolking(lang = 'pt') {
-  const code = String(lang || 'pt').toLowerCase().slice(0, 2);
+export function getTributePolking(lang = 'en') {
+  const code = String(lang || 'en').toLowerCase().slice(0, 2);
   return TRIBUTE_POLKING[code] || TRIBUTE_POLKING.en || TRIBUTE_POLKING.pt;
 }
 
@@ -28,11 +28,13 @@ export function getTributePolking(lang = 'pt') {
 export const APP_LANGS = ['pt', 'en', 'es', 'fr', 'ru', 'bg', 'uk', 'de', 'it', 'ja', 'zh'];
 
 export function normalizeAppLang(raw) {
-  const s = String(raw || '').trim().toLowerCase().replace('_', '-');
-  if (s === 'pt-br' || s === 'pt') return 'pt';
-  if (s === 'zh-cn' || s === 'zh-hans' || s === 'zh') return 'zh';
+  if (!raw) return 'en';
+  const s = String(raw).trim().toLowerCase().replace('_', '-');
+  if (s === 'pt' || s.startsWith('pt-')) return 'pt';
+  if (s === 'zh' || s.startsWith('zh-')) return 'zh';
+  if (s === 'jp' || s === 'ja' || s.startsWith('ja-')) return 'ja';
   const base = s.split('-')[0];
-  return APP_LANGS.includes(base) ? base : 'pt';
+  return APP_LANGS.includes(base) ? base : 'en';
 }
 
 export const UI_I18N = {
@@ -1305,7 +1307,7 @@ export const UI_I18N = {
 
 export function tApp(lang, key, vars = {}) {
   const code = normalizeAppLang(lang);
-  const template = UI_I18N[code]?.[key] ?? UI_I18N.pt?.[key] ?? key;
+  const template = UI_I18N[code]?.[key] ?? UI_I18N.en?.[key] ?? UI_I18N.pt?.[key] ?? key;
   return String(template).replace(/\{(\w+)\}/g, (_, k) =>
     Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : `{${k}}`
   );
@@ -1313,6 +1315,9 @@ export function tApp(lang, key, vars = {}) {
 
 export function applyAppLocale(rawLang, root = document) {
   const code = normalizeAppLang(rawLang);
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.lang = code === 'pt' ? 'pt-BR' : code === 'zh' ? 'zh-CN' : code;
+  }
   const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
   scope.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');

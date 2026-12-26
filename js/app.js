@@ -2694,7 +2694,7 @@ function setupCanvasInteraction() {
 function bindUiListeners() {
   els.bgSelect.addEventListener('change', updateChrome);
   els.langSelect.addEventListener('change', () => { applyAppLocale(els.langSelect.value); populateModelSelect(); updateChrome(); });
-  applyAppLocale(els.langSelect?.value || 'pt');
+  applyAppLocale(els.langSelect?.value || 'en');
 
   els.navAbout?.addEventListener('click', () => openInfoSuiteModal('about'));
   els.navModelsGuide?.addEventListener('click', () => openInfoSuiteModal('models'));
@@ -2864,7 +2864,7 @@ function init() {
 
   const applyLobbyLocale = (rawLang) => {
     const code = resolveGuideLang(rawLang);
-    const t = lobbyCopy[code] || lobbyCopy['pt-br'];
+    const t = lobbyCopy[code] || lobbyCopy.en || lobbyCopy['pt-br'];
     if (lobbyView) {
       const kickerEl = lobbyView.querySelector('p[style*="letter-spacing"]');
       const descEl = lobbyView.querySelector('p[style*="max-width:540px"]');
@@ -2885,6 +2885,8 @@ function init() {
 
   const initialGuideLang = applyInitialGuideLocale(els.langSelect);
   applyLobbyLocale(initialGuideLang);
+  populateModelSelect();
+  renderCustomModels();
 
   if (lobbyLangSelect) {
     lobbyLangSelect.addEventListener('change', () => {

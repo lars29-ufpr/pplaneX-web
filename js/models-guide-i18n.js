@@ -2,14 +2,19 @@ export const GUIDE_LANGS = [
   'pt-br', 'en', 'es', 'fr', 'ru', 'bg', 'uk', 'de', 'it', 'ja', 'zh-cn'
 ];
 
-export function resolveGuideLang(raw) {
-  const s = String(raw || 'pt-br').trim().toLowerCase().replace('_', '-');
+export function matchGuideLang(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim().toLowerCase().replace('_', '-');
   if (GUIDE_LANGS.includes(s)) return s;
-  if (s === 'pt') return 'pt-br';
+  if (s === 'pt' || s.startsWith('pt-')) return 'pt-br';
   if (s === 'zh' || s.startsWith('zh-')) return 'zh-cn';
-  if (s === 'jp') return 'ja';
+  if (s === 'jp' || s === 'ja' || s.startsWith('ja-')) return 'ja';
   const base = s.split('-')[0];
-  return GUIDE_LANGS.includes(base) ? base : 'pt-br';
+  return GUIDE_LANGS.includes(base) ? base : null;
+}
+
+export function resolveGuideLang(raw) {
+  return matchGuideLang(raw) || 'en';
 }
 
 export const GUIDE_UI = {
@@ -212,10 +217,11 @@ const guideMarkdownCache = new Map();
 
 export async function fetchModelGuideMarkdown(rawLang) {
   const lang = resolveGuideLang(rawLang);
-  const candidates = [
-    GUIDE_DOC_FILES[lang] || GUIDE_DOC_FILES['pt-br'],
+  const candidates = [...new Set([
+    GUIDE_DOC_FILES[lang] || GUIDE_DOC_FILES.en,
+    GUIDE_DOC_FILES.en,
     GUIDE_DOC_FILES['pt-br']
-  ];
+  ])];
 
   for (const url of candidates) {
     if (guideMarkdownCache.has(url)) {
@@ -425,21 +431,31 @@ export function detectBrowserGuideLang() {
     if (navigator.language) candidates.push(navigator.language);
   }
   for (const raw of candidates) {
-    const resolved = resolveGuideLang(raw);
-    if (resolved) return resolved;
+    const matched = matchGuideLang(raw);
+    if (matched) return matched;
   }
-  return 'pt-br';
+  return 'en';
 }
 
 export function applyInitialGuideLocale(langSelectEl) {
-  let chosen = '';
-  try {
-    chosen = localStorage.getItem(GUIDE_LOCALE_STORAGE_KEY) || '';
-  } catch (_) {
-    chosen = '';
+  let fromUrl = null;
+  if (typeof window !== 'undefined' && window.location) {
+    try {
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      fromUrl = matchGuideLang(urlLang);
+    } catch (_) {
+      fromUrl = null;
+    }
   }
 
-  const finalLang = chosen ? resolveGuideLang(chosen) : detectBrowserGuideLang();
+  let fromSaved = null;
+  try {
+    fromSaved = matchGuideLang(localStorage.getItem(GUIDE_LOCALE_STORAGE_KEY));
+  } catch (_) {
+    fromSaved = null;
+  }
+
+  const finalLang = fromUrl || fromSaved || detectBrowserGuideLang();
 
   if (langSelectEl) {
     const opts = Array.from(langSelectEl.options || []);
