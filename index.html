@@ -284,11 +284,11 @@
 <footer id="pplanex-suite-footer" style="position:fixed;left:0;right:0;bottom:0;z-index:9999;background:rgba(15,23,42,0.95);backdrop-filter:blur(8px);border-top:1px solid rgba(148,163,184,0.35);padding:0.5rem 1rem;display:flex;flex-wrap:wrap;gap:0.65rem 1rem;align-items:center;justify-content:space-between;font-size:0.88rem;color:#f1f5f9;">
   <div style="display:flex;align-items:center;gap:0.5rem;">
     <strong>pplaneX v2.0</strong>
-    <span style="color:#94a3b8;">• Ecossistema de EDOs</span>
+    <span style="color:#94a3b8;" data-i18n="footer.ecosystem">• Ecossistema de EDOs</span>
   </div>
   <nav aria-label="Links institucionais" style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
     <a href="https://lars29-ufpr.github.io/suite-edo/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.32rem 0.7rem;border-radius:8px;background:rgba(74,222,128,0.14);border:1px solid rgba(74,222,128,0.55);color:#4ade80;text-decoration:none;font-weight:600;">
-      <span>Suíte de EDOs ↗</span>
+      <span data-i18n="footer.suiteLink">Suíte de EDOs ↗</span>
     </a>
     <a href="http://www.mat.ufpr.br/departamento/index.html" target="_blank" rel="noopener noreferrer" title="Departamento de Matemática (DMAT - UFPR)" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.25rem 0.65rem;border-radius:8px;background:#f8fafc;border:1px solid rgba(148,163,184,0.45);color:#0f172a;text-decoration:none;font-weight:600;">
       <img src="assets/dmat.png" alt="DMAT-UFPR" style="height:24px;width:auto;display:block;object-fit:contain;">
@@ -308,7 +308,7 @@
     const btn = ev.target.closest("button, a");
     if (!btn) return;
     const txt = (btn.textContent || "").toLowerCase();
-    if (txt.includes("abrir") || txt.includes("phase plane") || txt.includes("plano de fase") || txt.includes("open")) {
+    if (btn.id === "btn-lobby-enter" || txt.includes("abrir") || txt.includes("phase plane") || txt.includes("plano de fase") || txt.includes("open")) {
       footer.style.display = "none";
     }
   }, true);
@@ -317,7 +317,7 @@
 
 
 <div id="x-orient-hint" role="status" aria-live="polite" style="display:none;position:fixed;left:0.75rem;right:0.75rem;bottom:4.2rem;z-index:9998;background:rgba(15,23,42,0.96);border:1px solid rgba(148,163,184,0.45);border-left:4px solid #c084fc;border-radius:10px;padding:0.65rem 0.85rem;color:#f8fafc;font-size:0.86rem;box-shadow:0 10px 25px rgba(0,0,0,0.45);align-items:center;justify-content:space-between;gap:0.75rem;">
-  <span>Para melhor visualização do plano de fase no celular, vire o aparelho na <strong>horizontal</strong>.</span>
+  <span data-i18n="ui.orientHint">Para melhor visualização do plano de fase no celular, vire o aparelho na horizontal.</span>
   <button type="button" id="x-orient-dismiss" aria-label="Dispensar aviso" style="background:rgba(255,255,255,0.12);color:#f8fafc;border:1px solid rgba(255,255,255,0.22);border-radius:6px;padding:0.25rem 0.6rem;font-size:0.8rem;cursor:pointer;flex-shrink:0;">OK</button>
 </div>
 <script>
@@ -369,7 +369,7 @@
 </style>
 <div id="mobile-rotate-overlay" role="dialog" aria-modal="true" aria-live="polite">
   <div class="rotate-icon">↻</div>
-  <div class="rotate-text">Gire o celular para a horizontal (modo paisagem) para usar o simulador.</div>
+  <div class="rotate-text" data-i18n="ui.mobileRotate">Gire o celular para a horizontal (modo paisagem) para usar o simulador.</div>
 </div>
 </body>
 </html>

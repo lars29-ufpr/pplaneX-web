@@ -201,7 +201,7 @@ function populateModelSelect() {
     customs.forEach((m, idx) => {
       const opt = document.createElement('option');
       opt.value = `custom:${idx}`;
-      opt.textContent = m.name || `Modelo ${idx + 1}`;
+      opt.textContent = m.name || tApp(lang, 'custom.defaultName', { n: idx + 1 });
       customGroup.appendChild(opt);
     });
     els.modelSelect.appendChild(customGroup);
@@ -1089,13 +1089,14 @@ function renderSingleEquilibriumDetail(container, eq, lang = 'pt') {
   const f10 = Number(j[1][0]).toFixed(4).padStart(8, ' ');
   const f11 = Number(j[1][1]).toFixed(4).padStart(8, ' ');
 
+  const activeLang = lang || els.langSelect?.value || 'en';
   card.textContent = [
-    `Ponto: (${eq.x.toFixed(5)}, ${eq.y.toFixed(5)}) — ${formatEqType(eq.type, lang)} [${formatEqStability(eq.stability, lang)}]`,
-    tApp(els.langSelect?.value || 'pt', 'eq.metricsLine', { trace: eq.trace.toFixed(5), det: eq.det.toFixed(5), disc: eq.discriminant.toFixed(5) }),
-    `autovalores: ${eigsText}`,
-    `autovetores: ${vecsText}`,
+    `${tApp(activeLang, 'eq.pointLabel')} (${eq.x.toFixed(5)}, ${eq.y.toFixed(5)}) — ${formatEqType(eq.type, activeLang)} [${formatEqStability(eq.stability, activeLang)}]`,
+    tApp(activeLang, 'eq.metricsLine', { trace: eq.trace.toFixed(5), det: eq.det.toFixed(5), disc: eq.discriminant.toFixed(5) }),
+    `${tApp(activeLang, 'eq.eigenvaluesLabel')} ${eigsText}`,
+    `${tApp(activeLang, 'eq.eigenvectorsLabel')} ${vecsText}`,
     '',
-    'Matriz Jacobiana:',
+    tApp(activeLang, 'eq.jacobianLabel'),
     `    ⎡ ${f00}   ${f01} ⎤`,
     `J = ⎢ ${f10}   ${f11} ⎥`,
     `    ⎣                     ⎦`
@@ -1231,7 +1232,7 @@ function openInfoSuiteModal(initialSection = 'about') {
           mdBox.style.padding = '8px 10px';
           mdBox.style.border = '1px solid rgba(148, 163, 184, 0.22)';
           mdBox.style.borderRadius = '8px';
-          mdBox.textContent = 'Carregando guia...';
+          mdBox.textContent = tApp(els.langSelect?.value || 'en', 'modal.loadingGuide');
 
           const loadGuideMd = async (code) => {
             const res = await fetchModelGuideMarkdown(code);
@@ -1438,10 +1439,11 @@ function openTimeseriesModal() {
       return b;
     };
 
+    const activeTsLang = els.langSelect?.value || 'en';
     btnGroup.append(
-      makeCsvBtn(`Exportar ${varX}(t) .csv`, () => downloadCsv(`serie_${varX}_vs_t.csv`, buildSingleVarCsv((s) => s.xs, varX))),
-      makeCsvBtn(`Exportar ${varY}(t) .csv`, () => downloadCsv(`serie_${varY}_vs_t.csv`, buildSingleVarCsv((s) => s.ys, varY))),
-      makeCsvBtn('Exportar Tudo .csv', () => downloadCsv(`series_${varX}_${varY}_vs_t.csv`, buildCombinedCsv()))
+      makeCsvBtn(tApp(activeTsLang, 'ts.exportVarCsv', { v: varX }), () => downloadCsv(`serie_${varX}_vs_t.csv`, buildSingleVarCsv((s) => s.xs, varX))),
+      makeCsvBtn(tApp(activeTsLang, 'ts.exportVarCsv', { v: varY }), () => downloadCsv(`serie_${varY}_vs_t.csv`, buildSingleVarCsv((s) => s.ys, varY))),
+      makeCsvBtn(tApp(activeTsLang, 'ts.exportAllCsv'), () => downloadCsv(`series_${varX}_${varY}_vs_t.csv`, buildCombinedCsv()))
     );
 
     topBar.append(btnGroup);
@@ -1671,7 +1673,7 @@ function openStudioModal() {
 
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
-    toggleBtn.textContent = 'Expandir';
+    toggleBtn.textContent = tApp(els.langSelect?.value || 'en', 'studio.expand');
     toggleBtn.style.marginLeft = 'auto';
     toggleBtn.style.padding = '2px 7px';
     toggleBtn.style.fontSize = '11px';
@@ -1697,7 +1699,7 @@ function openStudioModal() {
     toggleBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       expanded = !expanded;
-      toggleBtn.textContent = expanded ? 'Compactar' : 'Expandir';
+      toggleBtn.textContent = tApp(els.langSelect?.value || 'en', expanded ? 'studio.collapse' : 'studio.expand');
       if (!dialog) return;
       const compactPx = getCompactWidthPx();
       const targetWidth = expanded ? 480 : compactPx;
@@ -1944,20 +1946,21 @@ function openCustomModelsModal() {
     actions.style.flexWrap = 'wrap';
     actions.style.gap = '8px';
 
+    const activeCustomLang = els.langSelect?.value || 'en';
     const btnSaveOpen = document.createElement('button');
     btnSaveOpen.type = 'button';
     btnSaveOpen.className = 'btn btn-blue btn-sm';
-    btnSaveOpen.textContent = 'Salvar e Abrir';
+    btnSaveOpen.textContent = tApp(activeCustomLang, 'custom.saveOpen');
 
     const btnExport = document.createElement('button');
     btnExport.type = 'button';
     btnExport.className = 'btn btn-dark-outline';
-    btnExport.textContent = 'Exportar JSON';
+    btnExport.textContent = tApp(activeCustomLang, 'custom.exportJson');
 
     const btnImport = document.createElement('button');
     btnImport.type = 'button';
     btnImport.className = 'btn btn-dark-outline';
-    btnImport.textContent = 'Importar JSON';
+    btnImport.textContent = tApp(activeCustomLang, 'custom.importJson');
 
     const fileInp = document.createElement('input');
     fileInp.type = 'file';
@@ -1967,7 +1970,7 @@ function openCustomModelsModal() {
     const buildModelFromModal = () => {
       const name = (nameF.inp.value || '').trim();
       if (!name) {
-        els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.needName');
+        els.statusText.textContent = tApp(els.langSelect?.value || 'en', 'status.needName');
         nameF.inp.focus();
         return null;
       }
@@ -1998,7 +2001,7 @@ function openCustomModelsModal() {
       if (els.modelSelect) els.modelSelect.value = `custom:${customIdx}`;
       refreshField({ clearAnalysis: true });
       closeModal();
-      els.statusText.textContent = tApp(els.langSelect?.value || 'pt', 'status.modelSavedOpened', { name: model.name });
+      els.statusText.textContent = tApp(els.langSelect?.value || 'en', 'status.modelSavedOpened', { name: model.name });
     });
 
     btnExport.addEventListener('click', () => handleExportJson());
@@ -2029,7 +2032,7 @@ function openCustomModelsModal() {
       const empty = document.createElement('div');
       empty.style.fontSize = '12px';
       empty.style.opacity = '0.75';
-      empty.textContent = 'Nenhum modelo salvo ainda.';
+      empty.textContent = tApp(activeCustomLang, 'custom.empty');
       listBox.appendChild(empty);
     } else {
       customs.forEach((m, idx) => {
@@ -2040,7 +2043,7 @@ function openCustomModelsModal() {
         row.style.gap = '8px';
 
         const title = document.createElement('span');
-        title.textContent = m.name || `Modelo ${idx + 1}`;
+        title.textContent = m.name || tApp(activeCustomLang, 'custom.defaultName', { n: idx + 1 });
         title.style.fontSize = '13px';
 
         const btns = document.createElement('div');
@@ -2050,7 +2053,7 @@ function openCustomModelsModal() {
         const btnOpen = document.createElement('button');
         btnOpen.type = 'button';
         btnOpen.className = 'btn btn-blue btn-sm';
-        btnOpen.textContent = 'Abrir';
+        btnOpen.textContent = tApp(activeCustomLang, 'custom.open');
         btnOpen.addEventListener('click', () => {
           loadModelIntoForm(m, true);
           if (els.modelSelect) els.modelSelect.value = `custom:${idx}`;
@@ -2061,7 +2064,7 @@ function openCustomModelsModal() {
         const btnDel = document.createElement('button');
         btnDel.type = 'button';
         btnDel.className = 'btn btn-dark-outline';
-        btnDel.textContent = 'Apagar';
+        btnDel.textContent = tApp(activeCustomLang, 'custom.delete');
         btnDel.addEventListener('click', () => {
           const next = state.customModels.filter((_, i) => i !== idx);
           saveCustomModels(next);
@@ -2081,7 +2084,7 @@ function openCustomModelsModal() {
 function handleSaveCustomModel() {
   const name = (els.customName.value || '').trim();
   if (!name) {
-    els.statusText.textContent = 'Informe um nome para salvar em Meus Modelos.';
+    els.statusText.textContent = tApp(els.langSelect?.value || 'en', 'status.needName');
     els.customName.focus();
     return;
   }
